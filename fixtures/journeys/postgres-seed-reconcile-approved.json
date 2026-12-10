@@ -6,7 +6,7 @@
   "steps":[
     {"id":"seedFixture","kind":"sql_seed","sql":"INSERT INTO qa_testforge_fixture (id, value) VALUES (?, ?)","args":["testforge-demo-001","125"],"expected_rows":1},
     {"id":"inspectFixture","kind":"sql_read","sql":"SELECT value FROM qa_testforge_fixture WHERE id = ?","args":["testforge-demo-001"],"expected_scalar":"125"},
-    {"id":"checkHealth","kind":"http","method":"GET","path":"/health","expected_status":200,"assert":[{"path":"status","equals":"UP"}]}
+    {"id":"checkHealth","kind":"http","method":"GET","path":"/health","expected_status":200,"assert":[{"path":"status","equals":"up"}]}
   ],
   "cleanup":[
     {"id":"cleanFixture","kind":"sql_cleanup","sql":"DELETE FROM qa_testforge_fixture WHERE id = ?","args":["testforge-demo-001"],"expected_rows":1}
