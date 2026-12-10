@@ -1,31 +1,19 @@
-> Updated 2026-12-10: current findings and acceptance matrix are in [REAUDIT_2026-12-10.md](REAUDIT_2026-12-10.md).
+# QA TestForge 0.2.1 — ограничения стабильного выпуска
 
-# Explicit limitations and unverified claims
+Статус: стабильный **в документированном ограниченном периметре**, а не реализация всего ТЗ версии 1.0.
 
-This alpha is NOT the full engineering specification v1.0.
-
-| Requirement | Status / reason |
+| Подсистема | Подтверждённый объём / ограничение |
 |---|---|
-| OpenAPI 3.0 / 3.1 JSON | Implemented for conservative REST operations and selected response schemas |
-| OpenAPI 3.0 / 3.1 YAML | Implemented as restricted YAML subset; complex YAML 1.2 features are rejected |
-| OpenAPI 3.2.1 | Explicitly rejected, no silent fallback |
-| Postman 2.1 JSON | Imports basic requests and examples; scripts not interpreted |
-| Postman 3.0 | Not implemented |
-| All JSON Schema constructs | Not implemented; unsupported composition is diagnosed |
-| Negative / auth / linked / stateful scenarios | Not implemented as runnable cases |
-| Mutating HTTP methods | Listed but blocked from runnable generation by default |
-| Java 21 JUnit5 + TestNG REST Assured | Implemented for READY read-only requests; verified by actual Java compilation and local test runs |
-| Required response properties | Checks top-level required fields only; not deep validation |
-| Maven integration in existing project | New Java test file only; POM unchanged; conflicts block apply |
-| Multi-module Maven and style matching | Not implemented |
-| Repeat generation and handwritten file protection | Generates stable outputs and rejects edits; no semantic three-way merge |
-| CLI orchestration | Available for plan, generate, diff, apply, build, run, report, serve |
-| GUI | Local working interface; not yet React/TypeScript; no persistent project history |
-| English/Russian UI | Interface currently primarily Russian |
-| Portable Windows binary | Native 0.1.2 CLI/UI tested; latest 0.1.3 requires independent retest |
-| Windows MSI / clean-machine installation | Not completed |
-| Actual engineering-time improvement vs competitors | Not measured; NO claim of reduced minutes or percentages |
-| Full A01–A30 acceptance | Not completed; see VALIDATION.md |
-| Public GitHub repository/release | Not published; source archive provided separately |
+| Импорт | Поддерживаемое подмножество OpenAPI 3.0/3.1 JSON и ограниченного YAML, Postman Collection 2.1. Сложные схемы и неподдержанные конструкции не выдаются за проверенные. |
+| Генерация | Java 21 / REST Assured / JUnit 5 и TestNG. Генератор создаёт контрактные тесты, а не произвольные бизнес-оракулы. |
+| Отрицательные тесты | Идеи без утверждённого ожидаемого результата остаются рекомендациями для ревью, не становятся PASS. |
+| Бизнес-цепочки | Только явно утверждённые JSON-сценарии. POST/PUT/PATCH/DELETE и SQL-записи требуют отдельных разрешений. |
+| PostgreSQL | JDBC SELECT/INSERT/DELETE с контролируемой очисткой испытаны на одноразовой базе PostgreSQL 16 в [GitHub Actions](https://github.com/qa-automation-engineering/qa-testforge/actions/runs/48609693515). Нет проверки на пользовательской базе, на непредсказуемых реальных данных и на сетевых разрывах. |
+| Очистка | `finally` пытается выполнить все компенсирующие действия, даже если одно из них завершилось ошибкой; это **не транзакционное восстановление** при сбое питания, остановке JVM или отказе внешней системы. |
+| Платформа | Подтверждён Windows x64 Portable, PowerShell-установка в новый каталог без администратора; нет MSI, подписи, автоматического обновления, поддержки всех версий ОС. |
+| Интеграция | Maven, новый тестовый файл; нет многомодульной миграции, автоматического слияния ручных изменений или полного рефакторинга проекта. |
+| Интерфейс | Локальный браузерный UI. Нет облачного доступа, обязательного аккаунта, распределённой истории прогонов. |
+| Производительность труда | Нет независимого исследования активного времени инженера на сопоставимых заданиях. **Численный выигрыш не заявляется.** |
+| Безопасность | Локальные цели и allowlist, CSRF/Origin проверки, хеш-манифесты, редактируемое подтверждение действий. Манфест — не цифровая подпись; не гарантирует безопасность при злонамеренном контроле ФС/ОС. |
 
-**Technical caveats:** safe target checks are focused on loopback and explicit allowlists; generated Java itself validates only HTTP(S) URL shape when used outside the controlled launcher. A staging manifest is an integrity check, not a cryptographic signature or proof of trust. The filesystem apply routine now uses preflight + `O_EXCL` and best-effort rollback of newly created files/directories. It is not crash-atomic and cannot prevent all adversarial OS-level filesystem races. UTF-8 YAML subset implementation does not parse all valid YAML; report unsupported cases rather than pretend full support. Secrets can still appear in arbitrary Maven output and must be redacted before public sharing. Multi-tenant network deployment is out of scope.
+Протоколы: [PostgreSQL acceptance](POSTGRES_ACCEPTANCE_2026-12-10.md), [релизный периметр](RELEASE_SCOPE_0.2.1.md). Исторические результаты версии `0.2.1-dev` сохранены в предыдущих отчётах.

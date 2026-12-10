@@ -1,34 +1,21 @@
-# QA TestForge 0.2.1 release-candidate scope and stop rule
+# QA TestForge 0.2.1 — фиксированный периметр стабильного выпуска
 
-**Frozen scope.** No new capabilities or interface screens are added in this release. New proposals are not acceptance blockers.
+**Не расширять функциональность.** Это завершение текущего инструмента, не разработка новых подсистем и не попытка закрыть исходное ТЗ 1.0 целиком.
 
-## In-scope and testable
+## Проверенные возможности
 
-- Windows x64 portable CLI and localhost GUI; user-level installer helper (no MSI, no code signature).
-- OpenAPI 3.0/3.1 *supported subset*, Postman 2.1 *supported subset*, explicit refusal of unsupported constructs.
-- Provenance-aware, read-only Java 21 REST Assured generation for JUnit5/TestNG with real Maven compilation/execution against an owned synthetic HTTP lab.
-- Review-only suggestions; no self-authorizing negative test oracle.
-- Explicitly approved multi-step HTTP journey generation with capture, assertions and compensating cleanup. No automatic redirect following.
-- Generation of JDBC/PostgreSQL test code, with compilation; **executing SQL writes is an experimental, separately approved feature NOT covered by release acceptance**.
-- Conflict-safe addition of new test Java files; no overwrite of existing code; best-effort rollback on error.
-- Local HTML/JSON evidence from real Maven test runs, redacting configured credential variables.
+- Windows x64 Portable, локальный интерфейс и CLI, установка в новый пользовательский каталог без администратора.
+- Консервативный импорт подмножеств OpenAPI 3.0/3.1 и Postman 2.1; явный отказ от неподдержанных сценариев.
+- Контрактные Java 21 REST Assured тесты JUnit 5 / TestNG; проверенная компиляция и исполнение на собственном синтетическом HTTP API.
+- Отдельно утверждённые HTTP бизнес-цепочки, JSON capture и проверки; обязательное разрешение изменяющих операций и попытка очистки в `finally`.
+- PostgreSQL JDBC SELECT/INSERT/DELETE на отдельной тестовой базе: нормальный цикл, ошибка после INSERT и ранняя ошибка при очистке; во всех трёх случаях последующее состояние БД проверено. [Протокол запуска](https://github.com/qa-automation-engineering/qa-testforge/actions/runs/48609693515).
+- Защищённое добавление новых Java-файлов, отказ от перезаписи, отчёты реальных Maven/Surefire-прогонов с различением GENERATED/COMPILED/EXECUTED_PASS/EXECUTED_FAIL/ERROR.
+- Сборка Go, `go vet`, race detector, Windows smoke и Java contract CI — PASS. [Основной CI](https://github.com/qa-automation-engineering/qa-testforge/actions/runs/48569855527).
 
-## Deliberate exclusions (not failed in-scope features)
+## Не входит в релиз
 
-Full JSON Schema, arbitrary Postman JavaScript or auth, automatic negative/stateful test generation, database provisioning, cross-platform GUI installers, MSI signature, performance claims, and multi-module Maven integration are outside this release.
+Полный JSON Schema/OpenAPI, выполнение Postman-скриптов, автоматическое создание доказанных сложных бизнес-оракулов, поддержка произвольных Maven-монорепозиториев, промышленная отказоустойчивость очистки, подписанный MSI и численные заявления о сокращении времени инженера. Полный список — [LIMITATIONS.md](LIMITATIONS.md).
 
-## Stop/go criteria
+## Правило завершения
 
-1. `go test -count=1 ./...`, `go vet ./...`, `go test -race -count=1 ./...` PASS.
-2. Import / export / guard API tests and Chromium UI tests PASS.
-3. Native Windows x64 EXE starts, import/generate/build works, and generated JUnit5/TestNG tests compile and run against a synthetic loopback API.
-4. Negative HTTP response yields actual FAIL, and an approved mutating HTTP journey leaves no synthetic residue.
-5. Windows installer helper installs to a new directory without admin and refuses overwrite.
-6. ZIP hash, contents and clean rebuild are verified. No P0/P1 in-scope defect remains open.
-7. Release facts are accurately documented. Public GitHub publication and hosted CI need **independent confirmation**; without confirmation they remain open, not claimed PASS.
-
-**Important:** a release candidate is not the final public stable release. Do not silently relabel its SQL-writing or unverified integrations as tested.
-
-## Experiment gate
-
-The active engineer-time saving is not yet measured. We do not claim a percentage or minutes saved. Such a measurement is optional marketing evidence, not a feature-development permission.
+Стабильный релиз версии 0.2.1 принимается только для указанного выше объёма при пройденных регрессионных проверках и подтверждённом Windows-пакете. Дальнейшие идеи **не** являются блокерами и не добавляются в этот релиз.
