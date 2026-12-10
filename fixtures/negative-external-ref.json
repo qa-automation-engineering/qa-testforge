@@ -1,0 +1,1 @@
+{"openapi":"3.1.0","info":{"title":"External ref blocked","version":"1"},"paths":{"/health":{"get":{"responses":{"200":{"$ref":"https://example.com/arbitrary.json"}}}}}}

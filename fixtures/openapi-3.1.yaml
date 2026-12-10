@@ -1,0 +1,66 @@
+openapi: 3.1.0
+info:
+  title: Banking QA local lab
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Read-only service status
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+  /accounts/{accountId}:
+    get:
+      operationId: getAccount
+      parameters:
+        - in: path
+          name: accountId
+          required: true
+          schema:
+            type: string
+          example: test-001
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+  /transfers:
+    post:
+      operationId: createTransfer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              amount: 125
+              currency: RUB
+      responses:
+        '201':
+          description: Created
+  /unknown:
+    get:
+      operationId: unknownResponse
+      responses:
+        default:
+          description: Indeterminate result
+components:
+  schemas:
+    Account:
+      type: object
+      required: [accountId, balance]
+      properties:
+        accountId:
+          type: string
+        balance:
+          type: number

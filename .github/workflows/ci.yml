@@ -1,0 +1,99 @@
+name: QA TestForge verification
+on:
+  push:
+  pull_request:
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Static analysis
+        run: go vet ./...
+      - name: Unit and race tests
+        run: go test -race -count=1 ./...
+      - name: Linux binary
+        run: go build -buildvcs=false -o testforge ./cmd/testforge
+      - name: Windows cross build
+        run: CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -buildvcs=false -o testforge-windows-x64.exe ./cmd/testforge
+
+  java-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Generate contract tests in both Java frameworks
+        shell: bash
+        run: |
+          set -euo pipefail
+          go build -buildvcs=false -o testforge ./cmd/testforge
+          ./testforge plan --source fixtures/openapi-3.1.yaml --values fixtures/values.json --output ci-plan.json
+          ./testforge generate --plan ci-plan.json --framework junit5 --output ci-junit
+          ./testforge generate --plan ci-plan.json --framework testng --output ci-testng
+          mvn -B -ntp -f ci-junit/pom.xml -DskipTests test-compile
+          mvn -B -ntp -f ci-testng/pom.xml -DskipTests test-compile
+      - name: Compile approved journey examples without executing mutations
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./testforge journey-validate --source fixtures/journeys/banking-transfer-approved.json
+          ./testforge journey-generate --source fixtures/journeys/banking-transfer-approved.json --output ci-banking-journey --framework junit5
+          ./testforge journey-generate --source fixtures/journeys/postgres-seed-reconcile-approved.json --output ci-postgres-journey --framework junit5
+          mvn -B -ntp -f ci-banking-journey/pom.xml -DskipTests test-compile
+          mvn -B -ntp -f ci-postgres-journey/pom.xml -DskipTests test-compile
+      - name: Execute against loopback lab
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u labs/simple-api/server.py > ci-lab.log 2>&1 &
+          lab_pid=$!
+          trap 'kill "$lab_pid" 2>/dev/null || true' EXIT
+          python3 - <<'PY'
+          import time,urllib.request
+          for i in range(50):
+              try:
+                  with urllib.request.urlopen('http://127.0.0.1:18080/health',timeout=.4) as r:
+                      assert r.status==200
+                  break
+              except Exception:
+                  time.sleep(.1)
+          else: raise SystemExit('lab not responding')
+          PY
+          export TESTFORGE_BASE_URL=http://127.0.0.1:18080
+          mvn -B -ntp -f ci-junit/pom.xml test
+          mvn -B -ntp -f ci-testng/pom.xml test
+
+  windows-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Native Windows build and smoke
+        shell: pwsh
+        run: |
+          go build -buildvcs=false -o QA-TestForge-Windows-x64.exe ./cmd/testforge
+          if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
+          .\QA-TestForge-Windows-x64.exe version
+          if ($LASTEXITCODE -ne 0) { throw 'Windows binary did not execute' }
+          $tok = $null; $err = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile('Install_QA_TestForge.ps1', [ref]$tok, [ref]$err)
+          if ($err.Count -ne 0) { throw 'Windows installer has PowerShell parse errors' }
+          $installed = Join-Path $env:RUNNER_TEMP 'qa-testforge-test-install'
+          .\Install_QA_TestForge.ps1 -Destination $installed -NoShortcut
+          & (Join-Path $installed 'QA-TestForge-Windows-x64.exe') version
+          if ($LASTEXITCODE -ne 0) { throw 'Installed Windows binary did not execute' }
+          .\QA-TestForge-Windows-x64.exe plan --source fixtures/openapi-3.1.yaml --values fixtures/values.json --output windows-ci-plan.json
+          if ($LASTEXITCODE -ne 0) { throw 'Windows plan failed' }
+          .\QA-TestForge-Windows-x64.exe generate --plan windows-ci-plan.json --framework junit5 --output windows-ci-generated
+          if ($LASTEXITCODE -ne 0) { throw 'Windows generation failed' }

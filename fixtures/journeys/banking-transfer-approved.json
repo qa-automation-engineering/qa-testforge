@@ -1,0 +1,18 @@
+{
+  "schema_version":"1",
+  "name":"Synthetic banking transfer and balance reconciliation",
+  "approved_by":"QA demonstration maintainer",
+  "rationale":"Only local synthetic bank API: create a transfer, verify persistence from HTTP, reconcile recipient balance, then remove the transfer and restore balance.",
+  "steps":[
+    {"id":"createTransfer","kind":"http","method":"POST","path":"/transfers","expected_status":201,
+      "auth_env":"TESTFORGE_API_TOKEN","body":{"sender":"alice","recipient":"bob","amount":125,"currency":"RUB"},
+      "capture":{"transferId":"transferId"},"assert":[{"path":"status","equals":"CONFIRMED"},{"path":"currency","equals":"RUB"}]},
+    {"id":"readTransfer","kind":"http","method":"GET","path":"/transfers/{{transferId}}","expected_status":200,
+      "auth_env":"TESTFORGE_API_TOKEN","assert":[{"path":"amount","equals":125},{"path":"recipient","equals":"bob"},{"path":"status","equals":"CONFIRMED"}]},
+    {"id":"checkBalance","kind":"http","method":"GET","path":"/balances/bob","expected_status":200,
+      "auth_env":"TESTFORGE_API_TOKEN","assert":[{"path":"balance","equals":1125}]}
+  ],
+  "cleanup":[
+    {"id":"deleteTransfer","kind":"http","method":"DELETE","path":"/transfers/{{transferId}}","expected_status":204,"auth_env":"TESTFORGE_API_TOKEN"}
+  ]
+}

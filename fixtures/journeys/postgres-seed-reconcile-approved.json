@@ -1,0 +1,14 @@
+{
+  "schema_version":"1",
+  "name":"Synthetic PostgreSQL fixture lifecycle",
+  "approved_by":"QA demonstration maintainer",
+  "rationale":"Only a dedicated explicitly approved local PostgreSQL test database; insert, compare, and clean one owned synthetic fixture.",
+  "steps":[
+    {"id":"seedFixture","kind":"sql_seed","sql":"INSERT INTO qa_testforge_fixture (id, value) VALUES (?, ?)","args":["testforge-demo-001","125"],"expected_rows":1},
+    {"id":"inspectFixture","kind":"sql_read","sql":"SELECT value FROM qa_testforge_fixture WHERE id = ?","args":["testforge-demo-001"],"expected_scalar":"125"},
+    {"id":"checkHealth","kind":"http","method":"GET","path":"/health","expected_status":200,"assert":[{"path":"status","equals":"UP"}]}
+  ],
+  "cleanup":[
+    {"id":"cleanFixture","kind":"sql_cleanup","sql":"DELETE FROM qa_testforge_fixture WHERE id = ?","args":["testforge-demo-001"],"expected_rows":1}
+  ]
+}

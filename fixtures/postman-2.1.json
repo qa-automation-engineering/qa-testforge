@@ -1,0 +1,7 @@
+{
+ "info":{"name":"QA local lab","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+ "item":[
+  {"name":"health","request":{"method":"GET","url":{"raw":"http://127.0.0.1:18080/health","protocol":"http","host":["127","0","0","1"],"port":"18080","path":["health"]}},"response":[{"name":"OK","code":200}]},
+  {"name":"create-transfer","event":[{"listen":"test","script":{"exec":["pm.test('status', () => pm.response.to.have.status(201));"]}}],"request":{"method":"POST","url":"http://127.0.0.1:18080/transfers","body":{"mode":"raw","raw":"{\"amount\":10}"}},"response":[{"name":"created","code":201}]}
+ ]
+}

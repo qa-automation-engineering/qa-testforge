@@ -1,0 +1,208 @@
+{
+  "schema_version": "0.2",
+  "document": {
+    "schema_version": "0.2",
+    "format": "openapi",
+    "spec_version": "3.1.0",
+    "source_name": "openapi-3.1.yaml",
+    "source_sha256": "56434784f2f787aeea7e7a57a6fd91d87a2c3199ae9fd8891db8d5eba0212025",
+    "operations": [
+      {
+        "id": "getAccount",
+        "method": "GET",
+        "path": "/accounts/{accountId}",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "example": "test-001"
+          }
+        ],
+        "expected_statuses": [
+          200
+        ],
+        "response_contracts": {
+          "200": {
+            "json": true,
+            "root_type": "object",
+            "required": [
+              "accountId",
+              "balance"
+            ]
+          }
+        },
+        "oracle_source": "CONTRACT"
+      },
+      {
+        "id": "getHealth",
+        "method": "GET",
+        "path": "/health",
+        "summary": "Read-only service status",
+        "expected_statuses": [
+          200
+        ],
+        "response_contracts": {
+          "200": {
+            "json": true,
+            "root_type": "object",
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "oracle_source": "CONTRACT"
+      },
+      {
+        "id": "createTransfer",
+        "method": "POST",
+        "path": "/transfers",
+        "expected_statuses": [
+          201
+        ],
+        "response_contracts": {
+          "201": {
+            "json": false
+          }
+        },
+        "body_example": {
+          "amount": 125,
+          "currency": "RUB"
+        },
+        "body_required": true,
+        "body_present": true,
+        "oracle_source": "CONTRACT"
+      },
+      {
+        "id": "unknownResponse",
+        "method": "GET",
+        "path": "/unknown",
+        "unsupported_features": [
+          "non-exact success response default"
+        ],
+        "oracle_source": "CONTRACT"
+      }
+    ],
+    "diagnostics": [
+      {
+        "severity": "warning",
+        "code": "FEATURE_LIMITATION",
+        "location": "/unknown#get",
+        "message": "non-exact success response default"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "c94e9caa",
+      "operation_id": "getAccount",
+      "method": "GET",
+      "path": "/accounts/{accountId}",
+      "status": "READY_TO_GENERATE",
+      "expected_status": 200,
+      "oracle_source": "CONTRACT",
+      "values": {
+        "path.accountId": "test-001"
+      },
+      "parameters": [
+        {
+          "name": "accountId",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "example": "test-001"
+        }
+      ],
+      "response_json": true,
+      "response_root_type": "object",
+      "response_required": [
+        "accountId",
+        "balance"
+      ],
+      "safe_method": true
+    },
+    {
+      "id": "730a37e0",
+      "operation_id": "getHealth",
+      "method": "GET",
+      "path": "/health",
+      "status": "READY_TO_GENERATE",
+      "expected_status": 200,
+      "oracle_source": "CONTRACT",
+      "response_json": true,
+      "response_root_type": "object",
+      "response_required": [
+        "status"
+      ],
+      "safe_method": true
+    },
+    {
+      "id": "41d04212",
+      "operation_id": "createTransfer",
+      "method": "POST",
+      "path": "/transfers",
+      "status": "UNSAFE_TO_RUN",
+      "expected_status": 201,
+      "oracle_source": "CONTRACT",
+      "requires_review": [
+        "mutating operation: generate only after review; execution requires separate target approval"
+      ],
+      "body": {
+        "amount": 125,
+        "currency": "RUB"
+      },
+      "safe_method": false
+    },
+    {
+      "id": "100a49ab",
+      "operation_id": "unknownResponse",
+      "method": "GET",
+      "path": "/unknown",
+      "status": "UNSUPPORTED",
+      "oracle_source": "CONTRACT",
+      "requires_review": [
+        "no exact expected success HTTP status from contract",
+        "non-exact success response default"
+      ],
+      "safe_method": true
+    }
+  ],
+  "counts": {
+    "READY_TO_GENERATE": 2,
+    "UNSAFE_TO_RUN": 1,
+    "UNSUPPORTED": 1
+  },
+  "suggestions": [
+    {
+      "id": "5bfe1398",
+      "operation_id": "createTransfer",
+      "method": "POST",
+      "path": "/transfers",
+      "intent": "body-missing",
+      "rationale": "Omit required JSON body; approve expected negative outcome",
+      "status": "UNSAFE_TO_RUN",
+      "oracle_source": "HEURISTIC_SUGGESTION"
+    },
+    {
+      "id": "b834b773",
+      "operation_id": "createTransfer",
+      "method": "POST",
+      "path": "/transfers",
+      "intent": "workflow",
+      "rationale": "Create approved setup/teardown journey for state-changing API operation",
+      "status": "UNSAFE_TO_RUN",
+      "oracle_source": "HEURISTIC_SUGGESTION"
+    },
+    {
+      "id": "c8cb8210",
+      "operation_id": "getAccount",
+      "method": "GET",
+      "path": "/accounts/{accountId}",
+      "intent": "required-missing",
+      "rationale": "Omit required path.accountId and approve the expected error status",
+      "status": "NEEDS_ORACLE",
+      "oracle_source": "HEURISTIC_SUGGESTION"
+    }
+  ]
+}

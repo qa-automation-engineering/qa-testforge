@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="testforge-token" content="__SESSION_TOKEN__">
+<title>QA TestForge · QA Sprint Toolkit</title>
+<style>
+:root{color-scheme:light;--green:#107d69;--mint:#e8f7f1;--purple:#8e77c9;--ink:#1d302d;--grey:#74847e;--border:#e1e9e4;--red:#c04c53;--amber:#9a6d25}*{box-sizing:border-box}body{margin:0;background:#f6faf8;color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.layout{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:100vh}.sidebar{background:white;border-right:1px solid var(--border);padding:24px 16px;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 26px}.brand-icon{border-radius:13px;background:var(--mint);width:42px;height:42px;display:grid;place-items:center;color:var(--green);font-weight:850;font-size:23px}.brand b{font-size:18px;letter-spacing:-.7px}.brand small{display:block;color:var(--grey);font-size:11px}.nav{width:100%;display:flex;flex-direction:column;gap:6px}.nav button{display:flex;align-items:center;gap:10px;border:0;text-align:left;background:transparent;padding:12px 13px;border-radius:10px;color:#51665e;cursor:pointer;font:inherit}.nav button:hover,.nav button.active{background:var(--mint);color:var(--green);font-weight:650}.nav span{width:20px;text-align:center}.side-bottom{position:absolute;bottom:22px;left:22px;right:22px;color:var(--grey);font-size:11px}.side-bottom strong{display:block;color:var(--ink)}main{padding:30px 38px;max-width:1450px;width:100%;min-width:0;margin:auto}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}header h1{font-size:27px;line-height:1.15;letter-spacing:-.9px;margin:0}header p{margin:7px 0 0;color:var(--grey)}.pill{font-size:12px;border:1px solid #cfe7df;padding:6px 12px;border-radius:40px;color:var(--green);background:#f7fcf9}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:white;border:1px solid var(--border);border-radius:16px;padding:19px;min-width:0;box-shadow:0 3px 20px #2c80600a}.card small,.muted{color:var(--grey)}.metric{font-size:30px;font-weight:750;line-height:1.3;letter-spacing:-1px;margin-top:8px}.metric.green{color:var(--green)}.metric.amber{color:var(--amber)}.metric.red{color:var(--red)}.section{margin-top:24px}.section h2{margin:0 0 15px;font-size:18px;letter-spacing:-.4px}.two{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.panel-title{font-size:16px;margin:0 0 6px;font-weight:700}.panel-sub{font-size:13px;color:var(--grey);margin:0 0 16px}.primary,.secondary,.ghost{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-weight:650}.primary{background:var(--green);color:white}.primary:hover{background:#0b6655}.secondary{background:var(--mint);color:var(--green)}.ghost{color:var(--ink);background:white;border-color:var(--border)}button:disabled{opacity:.55;cursor:not-allowed}textarea,input[type=file],input[type=text],input[type=number],select{border:1px solid var(--border);padding:11px 12px;border-radius:10px;background:white;color:var(--ink);font:inherit;max-width:100%;width:100%}textarea:focus,input:focus,select:focus,button:focus-visible{outline:2px solid #62b19d;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.info{padding:14px;border-radius:10px;background:#edf6f1;color:#205d4b;font-size:13px}.warning{padding:14px;border-radius:10px;background:#fff4e7;color:#885c20;font-size:13px}.error{padding:14px;border-radius:10px;background:#fff0f0;color:#a52b36;font-size:13px}.hidden{display:none!important}.data-table{width:100%;border-collapse:collapse;font-size:13px}.data-table th{text-align:left;color:var(--grey);font-size:12px;font-weight:600;background:#f8faf8}.data-table th,.data-table td{padding:12px 9px;border-bottom:1px solid #edf1ed;vertical-align:top}.data-table code{font-size:12px;overflow-wrap:anywhere}.status{border-radius:7px;padding:4px 6px;font-size:11px;font-weight:750;display:inline-block;white-space:nowrap}.status.READY_TO_GENERATE{background:#e5f6ed;color:#0b7457}.status.UNSAFE_TO_RUN{background:#fbecf0;color:#ae465a}.status.NEEDS_DATA,.status.NEEDS_ORACLE{background:#fff3dc;color:#915e15}.status.UNSUPPORTED{background:#f1eeff;color:#7256a4}pre{background:#1d292b;color:#e3f7ef;padding:20px;border-radius:12px;overflow:auto;max-height:430px;font-size:12px;line-height:1.65}label{display:block;font-weight:600;font-size:12px;color:#526960;margin-bottom:7px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.checkline{display:flex;align-items:center;gap:9px;font-size:13px;margin:12px 0}.checkline input{width:17px;height:17px}.page{display:none}.page.active{display:block}.fine{font-size:12px;color:var(--grey);margin-top:10px}.split-note{display:flex;align-items:flex-start;gap:10px}.spark{width:10px;height:10px;display:inline-block;background:var(--purple);border-radius:50%;margin-right:5px}.spaced{display:flex;align-items:center;justify-content:space-between;gap:10px}.progress{height:8px;background:#eff4f1;border-radius:10px;overflow:hidden}.progress>div{height:100%;background:#21a98c;transition:width .2s}.mark{font-size:12px;color:var(--green);font-weight:700}.foot{padding:28px 0;color:var(--grey);font-size:12px}#toast{position:fixed;right:24px;bottom:24px;max-width:420px;padding:13px 18px;border-radius:12px;color:white;background:#225c52;box-shadow:0 9px 24px #0002;z-index:10;display:none}#toast.show{display:block}@media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.sidebar{width:72px;padding:22px 10px}.brand b,.brand small,.nav button em,.side-bottom{display:none}.layout{grid-template-columns:72px minmax(0,1fr)}.nav button{justify-content:center}.nav button span{width:auto}.brand{padding:0 0 30px}.brand-icon{width:45px;height:45px}main{padding:25px 20px}}@media(max-width:620px){main{padding:18px 12px}.grid,.form-grid{grid-template-columns:1fr}.layout{grid-template-columns:56px minmax(0,1fr)}.sidebar{width:56px;padding:18px 4px}header h1{font-size:22px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-icon">✓</div><div><b>QA TestForge</b><small>QA SPRINT TOOLKIT</small></div></div>
+ <nav class="nav" aria-label="Разделы">
+  <button class="active" data-tab="overview"><span>▦</span><em>Обзор</em></button>
+  <button data-tab="import"><span>⇪</span><em>Импорт API</em></button>
+  <button data-tab="cases"><span>☷</span><em>План проверок</em></button>
+  <button data-tab="review"><span>◈</span><em>Уточнение данных</em></button>
+  <button data-tab="generate"><span>⌘</span><em>Код и экспорт</em></button>
+  <button data-tab="journey"><span>◇</span><em>Бизнес-цепочки</em></button>
+  <button data-tab="build"><span>▷</span><em>Компиляция и запуск</em></button>
+  <button data-tab="help"><span>ⓘ</span><em>Инструкция</em></button>
+ </nav>
+ <div class="side-bottom"><strong>LOCAL · OFFLINE-FIRST</strong>Нет фонового сканирования или внешних запросов.</div>
+</aside>
+<main>
+ <header><div><h1 id="page-title">Обзор проекта</h1><p id="page-subtitle">Автоматизация подготовки тестов с прозрачными источниками требований</p></div><div class="pill">◉ Local Workspace</div></header>
+ <section class="page active" id="page-overview">
+  <div class="grid">
+   <div class="card"><small>Операций API</small><div class="metric" id="count-operations">—</div><div class="fine">Импортировано из файла</div></div>
+   <div class="card"><small>Готовых сценариев</small><div class="metric green" id="count-ready">—</div><div class="fine">Контрактные ожидания</div></div>
+   <div class="card"><small>Требуют уточнения</small><div class="metric amber" id="count-review">—</div><div class="fine">Не превращены в PASS</div></div>
+   <div class="card"><small>Опасные / неподдержанные</small><div class="metric red" id="count-blocked">—</div><div class="fine">Не запускаются автоматически</div></div>
+  </div>
+  <div class="two section">
+   <div class="card"><h2 class="panel-title">Начать работу</h2><p class="panel-sub">Загрузите файл OpenAPI или Postman либо откройте встроенный синтетический пример.</p><div class="actions"><button id="open-demo" class="primary">Открыть демонстрацию</button><button data-goto="import" class="ghost">Импортировать свой API</button></div><div class="info section">Тесты с неопределённым ожидаемым результатом не генерируются как готовые. Исходные сервисы при импорте не вызываются.</div></div>
+   <div class="card"><h2 class="panel-title">Состояние работы</h2><p class="panel-sub" id="source-summary">Пока нет загруженного API-документа.</p><div class="progress"><div id="ready-bar" style="width:0"></div></div><p class="fine">Готовность основана на данных контракта, а не на количестве строк кода.</p><div class="actions"><button data-goto="cases" class="secondary">Посмотреть сценарии</button></div></div>
+  </div>
+ </section>
+ <section class="page" id="page-import">
+  <div class="card"><h2 class="panel-title">Загрузка контракта</h2><p class="panel-sub">OpenAPI 3.0/3.1 JSON/YAML (ограниченный безопасный YAML-профиль); Postman Collection 2.1 JSON. Лимит 4 МиБ.</p>
+   <form id="upload-form"><label for="spec-file">Файл описания API</label><input id="spec-file" type="file" accept=".json,.yaml,.yml" required><div class="actions"><button class="primary" type="submit">Проанализировать контракт</button><button class="secondary" type="button" id="demo-import">Открыть синтетический пример</button></div></form>
+   <div id="import-result" class="info section hidden"></div>
+  </div>
+  <div class="card section"><h2 class="panel-title">Поддержка и ограничения</h2><p>Не загружаются внешние <code>$ref</code>, не исполняются скрипты Postman, не принимается OpenAPI 3.2 как OpenAPI 3.1. Сложные схемы и неподдержанные параметры получают явную диагностику.</p><p class="fine">Файлы остаются в текущей локальной сессии приложения. Импорт не обращается к адресам из спецификации.</p></div>
+ </section>
+ <section class="page" id="page-cases">
+  <div class="card"><div class="spaced"><div><h2 class="panel-title">План API-проверок</h2><p class="panel-sub">Один кандидат на контрактный сценарий для каждой распознанной операции.</p></div><button data-goto="review" class="ghost">Настроить данные</button></div>
+   <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Метод и путь</th><th>Статус</th><th>Oracle</th><th>Причина / ограничение</th></tr></thead><tbody id="cases-body"><tr><td colspan="4">Сначала импортируйте спецификацию.</td></tr></tbody></table></div>
+  </div>
+  <div class="card section"><h2 class="panel-title">Предложения дополнительных проверок <span id="suggestions-count" class="muted">0</span></h2><p class="panel-sub">Это идеи из ограничений спецификации, а не утверждённые или выполняемые тесты. Отрицательный HTTP-статус и тестовые данные должен подтвердить инженер.</p><div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Операция</th><th>Проверка</th><th>Что подтвердить</th></tr></thead><tbody id="suggestions-body"><tr><td colspan="3">Сначала импортируйте спецификацию.</td></tr></tbody></table></div></div>
+  <div class="card section"><h2 class="panel-title">Диагностика входного документа</h2><div id="diagnostics" class="muted">Нет данных.</div></div>
+ </section>
+ <section class="page" id="page-review">
+  <div class="card"><h2 class="panel-title">Подтверждение входных данных</h2><p class="panel-sub">Укажите значения обязательных параметров, если их нет в контракте. Доступны точечные подтверждения HTTP-статуса для Postman и неоднозначных случаев.</p>
+   <div class="form-grid"><div><label for="parameter-key">Параметр (например, path.accountId)</label><input id="parameter-key" type="text" placeholder="path.accountId"></div><div><label for="parameter-value">Тестовое значение</label><input id="parameter-value" type="text" placeholder="test-001"></div></div>
+   <div class="actions"><button id="save-value" class="secondary">Добавить параметр</button></div>
+   <div class="section"><label for="approval-case">Утвердить ожидаемый HTTP-статус для конкретного сценария</label><select id="approval-case"></select></div>
+   <div class="form-grid"><div><label for="approval-status">Код ответа</label><input id="approval-status" type="number" min="100" max="599" placeholder="200"></div><div><label for="approval-by">Кто подтвердил</label><input id="approval-by" type="text" placeholder="QA reviewer"></div></div>
+   <div class="section"><label for="approval-reason">Основание подтверждения</label><input id="approval-reason" type="text" placeholder="Проверено по согласованному требованию CR-12"></div>
+   <div class="actions"><button id="save-approval" class="secondary">Подтвердить oracle</button><button id="rebuild-plan" class="primary">Пересчитать план</button></div><div id="review-note" class="info section">Подтверждение сохраняется только в текущей сессии. Для постоянной работы используйте CLI с файлом approvals.json.</div>
+  </div>
+ </section>
+ <section class="page" id="page-generate">
+  <div class="card"><h2 class="panel-title">Генерация Java-тестов</h2><p class="panel-sub">Создаётся отдельный Maven-проект. Только готовые контрактные проверки включаются в выполняемый код.</p>
+   <div class="form-grid"><div><label for="framework">Фреймворк</label><select id="framework"><option value="junit5">JUnit 5</option><option value="testng">TestNG</option></select></div><div><label for="java-package">Java package</label><input id="java-package" value="engineering.qa.generated" type="text"></div></div>
+   <div class="actions"><button id="preview-code" class="secondary">Посмотреть Java-код</button><button id="export-zip" class="primary">Скачать Maven-проект ZIP</button></div>
+   <div id="generated-info" class="fine">Сначала импортируйте контракт.</div>
+   <pre id="code-preview" class="hidden" aria-label="Предпросмотр Java"></pre>
+  </div>
+ </section>
+ <section class="page" id="page-journey">
+  <div class="card">
+   <h2 class="panel-title">Бизнес-сценарии Java / Backend / PostgreSQL</h2>
+   <p class="panel-sub">Связанные API-операции с передачей ID, утверждённые проверки HTTP/JSON, чтение PostgreSQL и обязательная очистка тестовых данных. Импорт и предпросмотр не посылают запросы и не изменяют БД.</p>
+   <div class="warning">Сценарии POST/DELETE и SQL INSERT/DELETE намеренно НЕ запускаются из браузера. После изучения исходников выполните запуск через CLI с разрешённой тестовой целью и отдельными флагами подтверждения.</div>
+   <div class="section"><label for="journey-file">Файл утверждённого сценария JSON</label><input id="journey-file" type="file" accept=".json,application/json"></div>
+   <div class="actions"><button id="journey-demo" class="secondary">Загрузить безопасный пример</button><button id="journey-check" class="primary">Проверить сценарий</button></div>
+   <div class="section"><label for="journey-input">Содержимое сценария (до 1 МиБ)</label><textarea id="journey-input" rows="12" spellcheck="false" placeholder="Загрузите пример или выберите JSON-файл" style="font:12px/1.6 ui-monospace,Consolas,monospace"></textarea></div>
+   <div class="form-grid section"><div><label for="journey-framework">Java-фреймворк</label><select id="journey-framework"><option value="junit5">JUnit 5</option><option value="testng">TestNG</option></select></div><div><label for="journey-package">Java package</label><input id="journey-package" value="engineering.qa.generated" type="text"></div></div>
+   <div class="actions"><button id="journey-preview" class="secondary">Посмотреть Java-код</button><button id="journey-export" class="primary">Скачать Maven-проект</button></div>
+   <div id="journey-status" class="info section" role="status">Ожидается утверждённый JSON. Скрипты и неизвестные инструкции не исполняются.</div>
+   <pre id="journey-code" class="hidden" aria-label="Java-код бизнес-сценария"></pre>
+  </div>
+ </section>
+ <section class="page" id="page-build">
+  <div class="card"><h2 class="panel-title">Реальная компиляция</h2><p class="panel-sub">Приложение создаёт временный Maven-проект, запускает <code>test-compile</code> и показывает фактический код завершения. Java/Maven и зависимости должны быть доступны на этом компьютере.</p>
+   <label for="maven-path">Maven (полный путь необязателен, если mvn находится в PATH)</label><input type="text" id="maven-path" placeholder="mvn или C:\...\mvn.cmd">
+   <div class="actions"><button id="compile-tests" class="primary">Скомпилировать тесты</button></div>
+   <div class="section"><h2 class="panel-title">Разрешённый запуск</h2><p class="panel-sub">По умолчанию разрешены только localhost/127.0.0.1. Никаких запросов без явного подтверждения.</p>
+     <label for="target-origin">Локальная тестовая цель</label><input id="target-origin" type="text" placeholder="http://127.0.0.1:18080">
+     <label class="checkline"><input id="confirm-run" type="checkbox"> Я подтверждаю, что сервис принадлежит мне или я имею разрешение на испытания.</label>
+     <button id="run-tests" class="secondary">Запустить тесты на localhost</button>
+   </div>
+   <pre id="build-output" class="hidden"></pre>
+  </div>
+ </section>
+ <section class="page" id="page-help">
+  <div class="card"><h2 class="panel-title">Назначение QA TestForge</h2><p>QA TestForge импортирует описание API, формирует план тестов и создаёт Java REST Assured-код с происхождением ожидаемых ответов. Он <b>не придумывает бизнес-правила</b> и не объявляет генерацию успешным тестированием.</p><h2 class="panel-title">Рабочие этапы</h2><p>Импорт → просмотр плана → уточнение данных и статусов → предпросмотр исходников → экспорт Maven-проекта → компиляция → запуск на подтверждённом стенде.</p><p>Для интеграции в существующий Maven-проект используйте CLI команды <code>generate --existing</code>, <code>diff</code> и <code>apply --confirm</code>. Существующие файлы никогда не перезаписываются автоматически.</p><h2 class="panel-title">Ограничения</h2><p>Негативные, stateful и финансовые сценарии без согласованного oracle блокируются. Утверждённые бизнес-цепочки можно сформировать в отдельном разделе, но для их выполнения нужны разрешённая тестовая цель и CLI-флаги безопасности. Не используйте приложение на продуктивных системах.</p></div>
+ </section>
+ <div class="foot">QA Sprint Toolkit · QA TestForge 0.2.1-dev · Local-only imports · No external AI or cloud required</div>
+</main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const token=document.querySelector('meta[name="testforge-token"]').content;
+const $=id=>document.getElementById(id);
+let state={plan:null, values:{},approvals:{}};
+const titles={overview:['Обзор проекта','Автоматизация подготовки тестов с прозрачными источниками требований'],import:['Импорт описания API','Загрузка и анализ без сетевых запросов'],cases:['План проверок','Готовые, неполные и запрещённые сценарии разделены'],review:['Уточнение данных','Утвердите ожидаемые результаты и параметры'],generate:['Генерация Java','Java 21 · REST Assured · JUnit 5 / TestNG'],build:['Компиляция и запуск','Проверяем реальные Maven-результаты'],journey:['Бизнес-цепочки','Проверки Java/API с сохранением ID, SQL и очисткой'],help:['Инструкция','Безопасность, ограничения и рабочий процесс']};
+function navigate(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));$('page-title').textContent=titles[name][0];$('page-subtitle').textContent=titles[name][1];window.scrollTo(0,0)}
+document.querySelectorAll('button[data-tab],button[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.tab||b.dataset.goto)));
+let toastTimer;
+function toast(msg,isError=false){const e=$('toast');e.textContent=msg;e.style.background=isError?'#a23b4a':'#225c52';e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),5500)}
+async function post(path,payload,form=false){const headers={'X-TestForge-Token':token};if(!form)headers['Content-Type']='application/json';let r=await fetch(path,{method:'POST',headers,body:form?payload:JSON.stringify(payload||{})});if(!r.ok){let msg=await r.json().catch(()=>({error:'HTTP '+r.status}));const err=new Error(msg.error||'HTTP '+r.status+(msg.result?' · '+msg.result.phase:''));err.result=msg.result;throw err}return r}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderPlan(plan){state.plan=plan;const n=plan.cases.length,c=plan.counts||{};$('count-operations').textContent=n;$('count-ready').textContent=c.READY_TO_GENERATE||0;$('count-review').textContent=(c.NEEDS_DATA||0)+(c.NEEDS_ORACLE||0);$('count-blocked').textContent=(c.UNSUPPORTED||0)+(c.UNSAFE_TO_RUN||0);$('source-summary').textContent=plan.document.source_name+' · '+plan.document.format+' '+plan.document.spec_version+' · SHA-256 '+plan.document.source_sha256.slice(0,16)+'…';$('ready-bar').style.width=(n?Math.round((c.READY_TO_GENERATE||0)/n*100):0)+'%';
+ $('cases-body').innerHTML=plan.cases.map(x=>'<tr><td><code>'+esc(x.method+' '+x.path)+'</code><br><span class="muted">'+esc(x.id)+'</span></td><td><span class="status '+esc(x.status)+'">'+esc(x.status)+'</span></td><td>'+esc(x.oracle_source)+(x.expected_status?' · '+x.expected_status:'')+'</td><td>'+esc((x.requires_review||[]).join('; ')||'Контрактный сценарий готов')+'</td></tr>').join('');
+ $('suggestions-count').textContent=(plan.suggestions||[]).length;
+ $('suggestions-body').innerHTML=(plan.suggestions||[]).length?plan.suggestions.map(x=>'<tr><td><code>'+esc(x.method+' '+x.path)+'</code></td><td>'+esc(x.intent)+'</td><td>'+esc(x.rationale)+'</td></tr>').join(''):'<tr><td colspan="3">Дополнительных предложений нет.</td></tr>';
+ $('diagnostics').innerHTML=plan.document.diagnostics.length?plan.document.diagnostics.map(d=>'<p><b>'+esc(d.code)+'</b> · '+esc(d.location)+' — '+esc(d.message)+'</p>').join(''):'Ограничений при импорте не обнаружено.';
+ $('approval-case').innerHTML=plan.cases.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.method+' '+c.path+' ['+c.id+']')+'</option>').join('');
+ $('generated-info').textContent='Готовых к генерации: '+(c.READY_TO_GENERATE||0)+'. Неизвестные сценарии остаются в плане, но не попадут в исполняемый тест.';
+ $('import-result').classList.remove('hidden');$('import-result').textContent='Файл импортирован. Операций: '+n+'; готовых: '+(c.READY_TO_GENERATE||0)+'; ограничений: '+plan.document.diagnostics.length+'.';
+}
+async function demo(){try{const r=await post('/api/demo');renderPlan(await r.json());toast('Синтетический проект загружен');navigate('overview')}catch(e){toast(e.message,true)}}
+$('open-demo').onclick=demo;$('demo-import').onclick=demo;
+$('upload-form').onsubmit=async e=>{e.preventDefault();const f=$('spec-file').files[0];if(!f){toast('Выберите файл',true);return}try{const form=new FormData();form.append('file',f);const r=await post('/api/import',form,true);state.values={};state.approvals={};renderPlan(await r.json());navigate('cases');toast('Спецификация импортирована')}catch(e){toast(e.message,true)}};
+$('save-value').onclick=()=>{let k=$('parameter-key').value.trim(),v=$('parameter-value').value.trim();if(!k||!v){toast('Укажите ключ и значение',true);return}state.values[k]=v;toast('Параметр добавлен. Нажмите «Пересчитать план».')};
+$('save-approval').onclick=()=>{const id=$('approval-case').value,status=Number($('approval-status').value),who=$('approval-by').value.trim(),reason=$('approval-reason').value.trim();if(!id||status<100||status>599||!who||!reason){toast('Укажите сценарий, код, автора и основание',true);return}state.approvals[id]={status,approved_by:who,explanation:reason};toast('Подтверждение сохранено в текущей сессии')};
+$('rebuild-plan').onclick=async()=>{if(!state.plan){toast('Сначала импортируйте спецификацию',true);return}try{const r=await post('/api/options',{values:state.values,approvals:state.approvals});renderPlan(await r.json());toast('План пересчитан');navigate('cases')}catch(e){toast(e.message,true)}};
+function generatorOptions(){return {framework:$('framework').value,package:$('java-package').value}}
+$('preview-code').onclick=async()=>{try{const r=await post('/api/preview',generatorOptions());let x=await r.json();$('code-preview').textContent=x.source;$('code-preview').classList.remove('hidden');toast('Код создан для просмотра. Он ещё не компилировался.')}catch(e){toast(e.message,true)}};
+$('export-zip').onclick=async()=>{try{const r=await post('/api/export',generatorOptions());const b=await r.blob();const url=URL.createObjectURL(b);const link=document.createElement('a');link.href=url;link.download='qa-testforge-generated.zip';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Сохранён Maven-проект. Статус: GENERATED')}catch(e){toast(e.message,true)}};
+async function runBuild(which){const el=$('build-output');el.classList.remove('hidden');el.textContent='Выполняется Maven '+(which==='build'?'test-compile':'test')+'…';const payload={framework:$('framework').value,maven:$('maven-path').value.trim()};if(which==='run'){payload.target=$('target-origin').value.trim();payload.confirm=$('confirm-run').checked}try{const r=await post('/api/'+which,payload);const x=await r.json();el.textContent='Результат: '+x.result.phase+'\nТестов: '+x.result.tests+', ошибок: '+x.result.errors+', неуспешных: '+x.result.failures+'\n\n'+(x.result.stdout||'')+'\n'+(x.result.stderr||'');toast('Фаза '+x.result.phase)}catch(e){el.textContent='Операция не завершена успешно: '+e.message+(e.result?'\nФаза: '+e.result.phase+'; код: '+e.result.exit_code+'; тесты: '+e.result.tests+'; failures: '+e.result.failures+'; errors: '+e.result.errors+'\n\n'+(e.result.stdout||'')+'\n'+(e.result.stderr||''):'');toast(e.message,true)}}
+async function loadJourneyDemo(){try{const r=await fetch('/demo-journey.json');if(!r.ok)throw new Error('Встроенный пример недоступен');$('journey-input').value=await r.text();$('journey-status').textContent='Загружен синтетический сценарий. Сначала проверьте его и исходный Java-код.';toast('Демонстрационный сценарий загружен')}catch(e){toast(e.message,true)}}
+$('journey-demo').onclick=loadJourneyDemo;
+$('journey-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1024*1024){toast('Превышен лимит 1 МиБ',true);return}try{$('journey-input').value=await f.text();$('journey-status').textContent='Файл загружен локально. Нажмите «Проверить сценарий».'}catch(err){toast(err.message,true)}});
+function journeyPayload(){return {content:$('journey-input').value,framework:$('journey-framework').value,package:$('journey-package').value}}
+$('journey-check').onclick=async()=>{try{const r=await post('/api/journey/validate',journeyPayload());const info=await r.json();$('journey-status').textContent='PLANNED · '+info.steps+' шагов, '+info.cleanup+' действий очистки; изменения данных: '+(info.mutations?'да':'нет')+'; SQL: '+(info.sql?'да':'нет')+'; источник '+info.source_sha256.slice(0,16)+'…';toast('Сценарий проверен; ни один тест не запущен')}catch(e){$('journey-status').textContent='BLOCKED · '+e.message;toast(e.message,true)}};
+$('journey-preview').onclick=async()=>{try{const r=await post('/api/journey/preview',journeyPayload());const info=await r.json();$('journey-code').textContent=info.source;$('journey-code').classList.remove('hidden');$('journey-status').textContent='GENERATED (preview) · исходный Java-код готов к проверке; компиляция и запросы ещё не запускались.';toast('Java-код создан для просмотра')}catch(e){toast(e.message,true)}};
+$('journey-export').onclick=async()=>{try{const r=await post('/api/journey/export',journeyPayload());const blob=await r.blob();const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='qa-testforge-business-journey.zip';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);$('journey-status').textContent='GENERATED · Maven ZIP скачан; не компилировался и не запускался.';toast('Maven-проект сохранён')}catch(e){toast(e.message,true)}};
+$('compile-tests').onclick=()=>runBuild('build');$('run-tests').onclick=()=>runBuild('run');
+</script>
+</body></html>

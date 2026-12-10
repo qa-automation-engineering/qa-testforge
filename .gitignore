@@ -1,0 +1,14 @@
+/dist/
+/target/
+*.class
+*.log
+.DS_Store
+.idea/
+.vscode/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.tmp
+*.bak
+
+.qa-testforge.pid

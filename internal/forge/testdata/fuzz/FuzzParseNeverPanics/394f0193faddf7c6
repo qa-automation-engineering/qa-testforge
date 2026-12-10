@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("openapi: 3.0.\npaths:\n /0a#0000:\n  get:\n   0:")
