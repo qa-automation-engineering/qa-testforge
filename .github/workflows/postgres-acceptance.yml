@@ -1,0 +1,154 @@
+name: QA TestForge isolated PostgreSQL acceptance
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  postgres-lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: testforge_ci
+          POSTGRES_USER: testforge_ci
+          POSTGRES_PASSWORD: local-ci-only
+        ports:
+          - 55499:5432
+        options: >-
+          --health-cmd "pg_isready -U testforge_ci -d testforge_ci"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify the isolated test database and prepare only its test table
+        env:
+          PGPASSWORD: local-ci-only
+        run: |
+          set -euo pipefail
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-client
+          fi
+          psql -h 127.0.0.1 -p 55499 -U testforge_ci -d testforge_ci -v ON_ERROR_STOP=1 \
+            -c 'CREATE TABLE qa_testforge_fixture (id text PRIMARY KEY, value text NOT NULL)'
+      - name: Test real JDBC INSERT SELECT and guaranteed cleanup after failure
+        shell: bash
+        env:
+          TESTFORGE_JDBC_URL: jdbc:postgresql://127.0.0.1:55499/testforge_ci
+          TESTFORGE_APPROVED_JDBC_URL: jdbc:postgresql://127.0.0.1:55499/testforge_ci
+          TESTFORGE_DB_USER: testforge_ci
+          TESTFORGE_DB_PASSWORD: local-ci-only
+          PGPASSWORD: local-ci-only
+        run: |
+          set -euo pipefail
+          go build -buildvcs=false -o testforge ./cmd/testforge
+          python3 -u labs/simple-api/server.py > /tmp/testforge-postgres-lab.log 2>&1 &
+          lab_pid=$!
+          trap 'kill "$lab_pid" 2>/dev/null || true' EXIT
+          python3 - <<'PY'
+          import time,urllib.request
+          for i in range(60):
+              try:
+                  with urllib.request.urlopen('http://127.0.0.1:18080/health',timeout=.4) as r:
+                      assert r.status==200
+                  break
+              except Exception:
+                  time.sleep(.1)
+          else: raise SystemExit('localhost lab not responding')
+          PY
+          assert_empty() {
+            local count
+            count=$(psql -h 127.0.0.1 -p 55499 -U testforge_ci -d testforge_ci -tA -v ON_ERROR_STOP=1 \
+              -c "SELECT COUNT(*) FROM qa_testforge_fixture WHERE id='testforge-demo-001'")
+            if [ "$count" != "0" ]; then
+              echo "ERROR: test fixture was not removed (count=$count)"
+              exit 1
+            fi
+            echo 'Verified SQL cleanup: zero owned fixture rows'
+          }
+          assert_empty
+          ./testforge journey-validate --source fixtures/journeys/postgres-seed-reconcile-approved.json
+          ./testforge journey-generate --source fixtures/journeys/postgres-seed-reconcile-approved.json --output ci-postgres-positive --framework junit5
+          # Confirm an unapproved write is rejected before Maven runs.
+          set +e
+          ./testforge run --project ci-postgres-positive --target http://127.0.0.1:18080 --confirm \
+            --approve-mutations --evidence /tmp/ci-postgres-denied.json > /tmp/ci-postgres-denied.log 2>&1
+          denied_code=$?
+          set -e
+          [ "$denied_code" -eq 3 ] || { echo "Missing DB write approval was not refused (exit=$denied_code)"; exit 1; }
+          assert_empty
+          # Real PostgreSQL JDBC execution and normal cleanup.
+          ./testforge run --project ci-postgres-positive --target http://127.0.0.1:18080 --confirm \
+            --approve-mutations --approve-db-writes --evidence ci-postgres-positive.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open('ci-postgres-positive.json'))
+          assert (r['phase'],r['tests'],r['failures'],r['errors'])==('EXECUTED_PASS',1,0,0),r
+          print('Positive PostgreSQL JDBC lifecycle PASS')
+          PY
+          assert_empty
+          # Inject a failure after the INSERT, before the cleanup. PASS would be wrong.
+          python3 - <<'PY'
+          import json
+          p='fixtures/journeys/postgres-seed-reconcile-approved.json'
+          j=json.load(open(p))
+          for step in j['steps']:
+              if step['id']=='inspectFixture':
+                  step['expected_scalar']='deliberately-incorrect-for-fault-injection'
+          with open('ci-postgres-fault.json','w') as f: json.dump(j,f)
+          PY
+          ./testforge journey-generate --source ci-postgres-fault.json --output ci-postgres-fault --framework junit5
+          set +e
+          ./testforge run --project ci-postgres-fault --target http://127.0.0.1:18080 --confirm \
+            --approve-mutations --approve-db-writes --evidence ci-postgres-fault.json > /tmp/ci-postgres-fault.log 2>&1
+          fault_code=$?
+          set -e
+          [ "$fault_code" -eq 2 ] || { echo "Injected SQL oracle failure not detected (exit=$fault_code)"; tail -30 /tmp/ci-postgres-fault.log; exit 1; }
+          python3 - <<'PY'
+          import json
+          r=json.load(open('ci-postgres-fault.json'))
+          assert (r['phase'],r['tests'],r['failures'])==('EXECUTED_FAIL',1,1),r
+          print('Injected SQL oracle failure correctly reported FAIL')
+          PY
+          assert_empty
+          # Inject an earlier failing cleanup step. Subsequent cleanup MUST still execute.
+          python3 - <<'PY'
+          import json
+          p='fixtures/journeys/postgres-seed-reconcile-approved.json'
+          j=json.load(open(p))
+          j['cleanup'].insert(0,{'id':'deliberateCleanupFailure','kind':'sql_cleanup',
+             'sql':'DELETE FROM qa_testforge_fixture WHERE id = ?',
+             'args':['nonexistent-fixture-id'],'expected_rows':1})
+          with open('ci-postgres-cleanup-fault.json','w') as f: json.dump(j,f)
+          PY
+          ./testforge journey-generate --source ci-postgres-cleanup-fault.json --output ci-postgres-cleanup-fault --framework junit5
+          set +e
+          ./testforge run --project ci-postgres-cleanup-fault --target http://127.0.0.1:18080 --confirm \
+            --approve-mutations --approve-db-writes --evidence ci-postgres-cleanup-fault.json > /tmp/ci-postgres-cleanup-fault.log 2>&1
+          cleanup_code=$?
+          set -e
+          [ "$cleanup_code" -eq 2 ] || { echo "Injected cleanup failure not reported (exit=$cleanup_code)"; tail -30 /tmp/ci-postgres-cleanup-fault.log; exit 1; }
+          python3 - <<'PY'
+          import json
+          r=json.load(open('ci-postgres-cleanup-fault.json'))
+          assert (r['phase'],r['tests'],r['failures'])==('EXECUTED_FAIL',1,1),r
+          print('Injected cleanup failure correctly reported FAIL')
+          PY
+          assert_empty
+      - name: Summarize PostgreSQL result and environment scope
+        if: always()
+        run: |
+          echo 'This job uses a one-off Docker PostgreSQL service on the GitHub-hosted CI runner.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No user, production, or shared PostgreSQL instance is contacted.' >> "$GITHUB_STEP_SUMMARY"

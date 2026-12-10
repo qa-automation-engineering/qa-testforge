@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — 2026-12-10
+- Stable limited-scope release following tested 0.2.1-rc.3; no additional product functionality.
+- Corrected the bundled PostgreSQL fixture to match the owned local test API.
+- Verified PostgreSQL 16 JDBC INSERT/SELECT/DELETE, two injected failure paths and independently observed zero residual fixture rows in an ephemeral GitHub Actions database.
+- Added regression CI for write-approval refusal, fault-triggered cleanup, and continued cleanup after one failure.
+- Updated product documentation to match real publication and verified limits; no unmeasured speedup claims.
+
 ## 0.2.1-rc.3 — 2026-12-10
 - Release scope frozen: no new product modules or API formats.
 - Disabled automatic HTTP redirects in both generated Java contract and approved journey requests, preventing unreviewed off-origin requests after a test server responds with 3xx. Added regression test.
