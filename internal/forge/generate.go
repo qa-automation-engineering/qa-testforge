@@ -187,7 +187,7 @@ func generatePOM(framework string) string {
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
- <modelVersion>4.0.0</modelVersion><groupId>engineering.qa</groupId><artifactId>testforge-generated</artifactId><version>0.2.1-SNAPSHOT</version>
+ <modelVersion>4.0.0</modelVersion><groupId>engineering.qa</groupId><artifactId>testforge-generated</artifactId><version>0.2.2</version>
  <properties><maven.compiler.release>21</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
  <dependencies>
   <dependency><groupId>io.rest-assured</groupId><artifactId>rest-assured</artifactId><version>5.5.7</version><scope>test</scope></dependency>

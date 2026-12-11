@@ -17,7 +17,7 @@ import (
 	"github.com/qa-automation-engineering/qa-testforge/internal/webui"
 )
 
-const version = "0.2.1"
+const version = "0.2.2"
 
 func usage() {
 	fmt.Println(`QA TestForge — local Java API test generator (bounded stable release)
