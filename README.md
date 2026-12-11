@@ -6,6 +6,8 @@
 
 QA TestForge turns supported OpenAPI and Postman definitions into reviewable Java API contract tests. It keeps generated tests, test execution and unverified suggestions clearly separated.
 
+**Language choices:** the tool itself is written in Go: its CLI, parser, generator and embedded local web server are delivered as a standalone Windows executable. HTML/CSS/JavaScript implement the browser interface. Java 21 is the language of the generated tests, with REST Assured, JUnit 5 or TestNG. The generator can operate without a JVM; compiling and running its output requires a JDK and Maven.
+
 ## Features
 
 - **Import:** OpenAPI 3.0/3.1 (JSON or supported YAML subset) and Postman Collection 2.1.
