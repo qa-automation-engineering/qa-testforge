@@ -1,0 +1,96 @@
+name: Publish QA TestForge 0.2.2
+
+on:
+  push:
+    paths:
+      - '.github/workflows/_publish_0_2_2_once.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout verified release source
+        uses: actions/checkout@v4
+        with:
+          ref: f1f1fb1497240ccf04d6702ce39a93904ff21f47
+      - name: Go toolchain
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build pinned Windows executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-files
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags='-s -w' -o release-files/QA-TestForge-Windows-x64.exe ./cmd/testforge
+          echo '7b9cde1da783a0c7d9ce056a80e67f70e7fbf5639d8f2bab143ff47c11b6addc  release-files/QA-TestForge-Windows-x64.exe' | sha256sum --check
+      - name: Verify the source
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+      - name: Create clean release archives
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+          from hashlib import sha256
+          src=Path.cwd()
+          out=src/'release-files'
+          exe=out/'QA-TestForge-Windows-x64.exe'
+          source_files=sorted(p for p in src.rglob('*') if p.is_file() and '.git' not in p.parts and 'release-files' not in p.parts)
+          assert len(source_files)==67, len(source_files)
+          assert not any('PROGRESS' in str(p) or 'REAUDIT' in str(p) for p in source_files)
+          public_roots=['README.md','README_RU.md','CHANGELOG.md','LICENSE','SECURITY.md','CONTRIBUTING.md','Install_QA_TestForge.bat','Install_QA_TestForge.ps1','Start_QA_TestForge.bat','Start_QA_TestForge.ps1','Stop_QA_TestForge.bat','Stop_QA_TestForge.ps1']
+          windows_files=[src / n for n in public_roots]
+          windows_files += sorted((src/'docs').glob('*.md'))
+          windows_files += [src/f'fixtures/{name}' for name in ['openapi-3.0.json','openapi-3.1.yaml','postman-2.1.json','values.json']]
+          windows_files += sorted((src/'fixtures/journeys').glob('*.json'))
+          windows_files += sorted((src/'labs').rglob('*.py'))
+          assert len(windows_files)==23, len(windows_files)
+          for p in windows_files: assert p.is_file(),p
+          def add(z,path,arc):
+              i=ZipInfo(str(arc).replace('\\','/'), date_time=(2025,1,1,0,0,0))
+              i.compress_type=ZIP_DEFLATED
+              i.external_attr=(0o100644<<16)
+              z.writestr(i,path.read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=9)
+          source_zip=out/'QA-TestForge-Source-0.2.2.zip'
+          win_zip=out/'QA-TestForge-Windows-0.2.2.zip'
+          with ZipFile(source_zip,'w') as z:
+              for p in source_files:add(z,p,Path('qa-testforge')/p.relative_to(src))
+          with ZipFile(win_zip,'w') as z:
+              for p in sorted(windows_files):add(z,p,Path('qa-testforge')/p.relative_to(src))
+              add(z,exe,'qa-testforge/QA-TestForge-Windows-x64.exe')
+          with (out/'QA-TestForge-0.2.2-SHA256.txt').open('w') as f:
+              for p in [win_zip,source_zip]:f.write(sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n')
+          for p in (source_zip,win_zip):
+              with ZipFile(p) as z:assert z.testzip() is None
+          print('Created clean archives: source',source_zip.stat().st_size,'Windows',win_zip.stat().st_size)
+          PY
+      - name: Write public release notes
+        shell: bash
+        run: |
+          cat > release-files/notes.md <<'EOFNOTES'
+          ## QA TestForge 0.2.2
+
+          A local Java API test generator for backend QA engineers.
+
+          - Imports supported OpenAPI 3.0/3.1 and Postman 2.1 definitions.
+          - Generates Maven projects with REST Assured, JUnit 5 or TestNG.
+          - Supports reviewed API request chains, test reports and approved PostgreSQL JDBC checks.
+          - Runs locally on Windows x64; no account or cloud service required for test generation.
+
+          **Install:** Download the Windows ZIP, extract it and launch `Start_QA_TestForge.bat`.
+          **Documentation:** [English](https://github.com/qa-automation-engineering/qa-testforge/blob/main/README.md) · [Русский](https://github.com/qa-automation-engineering/qa-testforge/blob/main/README_RU.md) · [Supported scope](https://github.com/qa-automation-engineering/qa-testforge/blob/main/docs/LIMITATIONS.md).
+          **License:** Apache-2.0.
+          EOFNOTES
+      - name: Publish stable release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release create v0.2.2 release-files/QA-TestForge-Windows-0.2.2.zip release-files/QA-TestForge-Source-0.2.2.zip release-files/QA-TestForge-0.2.2-SHA256.txt --repo "$GITHUB_REPOSITORY" --target f1f1fb1497240ccf04d6702ce39a93904ff21f47 --title 'QA TestForge 0.2.2' --notes-file release-files/notes.md --latest
