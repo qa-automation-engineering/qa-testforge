@@ -1,19 +1,13 @@
-# QA TestForge 0.2.1 — ограничения стабильного выпуска
+# Supported scope and limitations
 
-Статус: стабильный **в документированном ограниченном периметре**, а не реализация всего ТЗ версии 1.0.
+QA TestForge 0.2.2 is designed for local Java API test development. Its supported scope is intentionally bounded.
 
-| Подсистема | Подтверждённый объём / ограничение |
-|---|---|
-| Импорт | Поддерживаемое подмножество OpenAPI 3.0/3.1 JSON и ограниченного YAML, Postman Collection 2.1. Сложные схемы и неподдержанные конструкции не выдаются за проверенные. |
-| Генерация | Java 21 / REST Assured / JUnit 5 и TestNG. Генератор создаёт контрактные тесты, а не произвольные бизнес-оракулы. |
-| Отрицательные тесты | Идеи без утверждённого ожидаемого результата остаются рекомендациями для ревью, не становятся PASS. |
-| Бизнес-цепочки | Только явно утверждённые JSON-сценарии. POST/PUT/PATCH/DELETE и SQL-записи требуют отдельных разрешений. |
-| PostgreSQL | JDBC SELECT/INSERT/DELETE с контролируемой очисткой испытаны на одноразовой базе PostgreSQL 16 в [GitHub Actions](https://github.com/qa-automation-engineering/qa-testforge/actions/runs/48609693515). Нет проверки на пользовательской базе, на непредсказуемых реальных данных и на сетевых разрывах. |
-| Очистка | `finally` пытается выполнить все компенсирующие действия, даже если одно из них завершилось ошибкой; это **не транзакционное восстановление** при сбое питания, остановке JVM или отказе внешней системы. |
-| Платформа | Подтверждён Windows x64 Portable, PowerShell-установка в новый каталог без администратора; нет MSI, подписи, автоматического обновления, поддержки всех версий ОС. |
-| Интеграция | Maven, новый тестовый файл; нет многомодульной миграции, автоматического слияния ручных изменений или полного рефакторинга проекта. |
-| Интерфейс | Локальный браузерный UI. Нет облачного доступа, обязательного аккаунта, распределённой истории прогонов. |
-| Производительность труда | Нет независимого исследования активного времени инженера на сопоставимых заданиях. **Численный выигрыш не заявляется.** |
-| Безопасность | Локальные цели и allowlist, CSRF/Origin проверки, хеш-манифесты, редактируемое подтверждение действий. Манфест — не цифровая подпись; не гарантирует безопасность при злонамеренном контроле ФС/ОС. |
+- **API definitions:** OpenAPI 3.0/3.1 in JSON or a supported subset of YAML; Postman Collection 2.1. Full JSON Schema, complex schema composition, OpenAPI 3.2 and arbitrary Postman scripts are not supported.
+- **Test assertions:** generated tests verify explicitly supported API contract expectations. Business behavior, negative-response oracles and authorization policies require engineer review.
+- **Workflow tests:** only user-approved JSON recipes are executable. HTTP mutations and database writes require explicit permission.
+- **PostgreSQL:** JDBC examples cover controlled test fixtures, including INSERT/SELECT/DELETE and cleanup attempts. They are not designed for production databases.
+- **Cleanup:** compensating actions run when the Java test reaches its cleanup block, but cannot guarantee recovery after process termination, network outage or external system failure.
+- **Project integration:** new Java test files can be staged safely. Automatic merging of arbitrary handwritten changes and full multi-module Maven restructuring are not supported.
+- **Windows distribution:** portable Windows x64 package and a per-user installation helper. No code-signed MSI or automatic updater.
 
-Протоколы: [PostgreSQL acceptance](POSTGRES_ACCEPTANCE_2026-12-10.md), [релизный периметр](RELEASE_SCOPE_0.2.1.md). Исторические результаты версии `0.2.1-dev` сохранены в предыдущих отчётах.
+No numerical claim about engineer-time savings is made without a measured comparison.
