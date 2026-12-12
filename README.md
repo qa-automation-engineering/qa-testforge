@@ -1,14 +1,12 @@
 # QA TestForge
 
-**Local Java API test generation for QA Automation Engineers and SDETs.**
+**Generate Java API contract tests from OpenAPI or Postman.** Review the test plan, export a Maven project and run it against a test API from a local Windows application or CLI.
 
-[Windows download](https://github.com/qa-automation-engineering/qa-testforge/releases/latest) · [Русская версия](README_RU.md) · [Supported scope](docs/LIMITATIONS.md) · [Apache 2.0](LICENSE)
-
-QA TestForge turns supported OpenAPI and Postman definitions into reviewable Java API contract tests. It keeps generated tests, test execution and unverified suggestions clearly separated.
+[Windows download](https://github.com/qa-automation-engineering/qa-testforge/releases/tag/v0.2.2) · [Русская версия](README_RU.md) · [Supported scope](docs/LIMITATIONS.md) · [Apache 2.0](LICENSE)
 
 **Implementation:** Go implements the local CLI, parser, generator and web server. Generated tests use Java 21 / REST Assured with JUnit 5 or TestNG; their compilation and execution require a JDK and Maven.
 
-## Features
+## What you can do
 
 - **Import:** OpenAPI 3.0/3.1 (JSON or supported YAML subset) and Postman Collection 2.1.
 - **Review:** operations, missing test data, expected-response evidence and unsupported cases.
@@ -19,8 +17,8 @@ QA TestForge turns supported OpenAPI and Postman definitions into reviewable Jav
 
 ## Windows quick start
 
-1. Download **QA-TestForge-Windows-0.2.2.zip** from [Releases](https://github.com/qa-automation-engineering/qa-testforge/releases/latest).
-2. Extract it to a new folder and run **`Start_QA_TestForge.bat`**.
+1. Download **QA-TestForge-Windows-0.2.2.zip** from [Releases](https://github.com/qa-automation-engineering/qa-testforge/releases/tag/v0.2.2).
+2. Check its SHA-256 against the checksum file on the release page. Extract it to a new folder and run **`Start_QA_TestForge.bat`**.
 3. In the browser, open the built-in example or import an API definition.
 4. Review the proposed cases, choose **JUnit 5** or **TestNG**, then preview and export the Maven project.
 
@@ -36,10 +34,16 @@ From the extracted Windows folder:
 .\QA-TestForge-Windows-x64.exe build --project generated
 ```
 
-Run the generated tests only after reviewing their expectations and approving a test server. Mutating API requests and database writes require explicit additional authorization.
+The first command writes the reviewable case plan. The second creates a Maven project with a `pom.xml` and Java tests. The last compiles the project. Choose a test server explicitly before running the tests.
 
-## Scope and safety
+## Verification
 
-QA TestForge generates **starter contract tests**, not automatically proven business rules. It does not execute Postman scripts, download remote `$ref` definitions or support every OpenAPI/JSON Schema feature. It must not be pointed at production systems without appropriate authorization. See [limitations](docs/LIMITATIONS.md) and [architecture](docs/ARCHITECTURE.md).
+The checks for 0.2.2 passed a native Windows launch, Go tests with the race detector, and generation and execution of both Java frameworks against the bundled loopback API. A separate PostgreSQL job confirmed real JDBC writes, reads and cleanup after a forced test failure.
+
+[Windows and Java verification](https://github.com/qa-automation-engineering/qa-testforge/actions/runs/48710582085) · [PostgreSQL acceptance](https://github.com/qa-automation-engineering/qa-testforge/actions/runs/48710582177)
+
+## Supported scope
+
+Generated tests cover contract expectations supported by the imported definition and reviewed test data. Business rules require explicit expectations from the engineer. Postman scripts, remote `$ref` loading and full JSON Schema coverage are outside the supported scope. [Supported formats and boundaries](docs/LIMITATIONS.md) · [Architecture](docs/ARCHITECTURE.md).
 
 Development: `go test ./...` · [GitHub Actions](https://github.com/qa-automation-engineering/qa-testforge/actions) · [Contributing](CONTRIBUTING.md).
